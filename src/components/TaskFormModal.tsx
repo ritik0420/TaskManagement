@@ -59,13 +59,19 @@ export default function TaskFormModal({ task, onClose, onSaved }: TaskFormModalP
     }
     setErrors({});
     setSubmitting(true);
+    const assignedUser = assignedTo
+      ? users.find((u) => u.id === assignedTo) ?? null
+      : null;
+    const assignedToPayload = assignedUser
+      ? { _id: assignedUser.id, name: assignedUser.name, email: assignedUser.email }
+      : null;
     if (isEdit) {
       const { data, error } = await api.tasks.update(task._id, {
         title,
         description,
         status,
         priority,
-        assignedTo: assignedTo || undefined,
+        assignedTo: assignedToPayload,
       });
       setSubmitting(false);
       if (error) setErrors({ form: error });
@@ -76,7 +82,7 @@ export default function TaskFormModal({ task, onClose, onSaved }: TaskFormModalP
         description,
         status,
         priority,
-        assignedTo: assignedTo || undefined,
+        assignedTo: assignedToPayload,
       });
       setSubmitting(false);
       if (error) setErrors({ form: error });
